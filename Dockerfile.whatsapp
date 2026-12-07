@@ -1,0 +1,14 @@
+# Build a partir da RAIZ do monorepo (não precisa de Root Directory no Railway)
+FROM node:20-bookworm-slim
+
+WORKDIR /app
+
+COPY apps/whatsapp/package.json ./
+RUN npm install --omit=dev
+
+COPY apps/whatsapp/src ./src
+
+ENV NODE_ENV=production
+EXPOSE 3003
+
+CMD ["node", "src/server.mjs"]

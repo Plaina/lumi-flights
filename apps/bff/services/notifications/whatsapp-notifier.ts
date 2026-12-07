@@ -1,6 +1,9 @@
 /**
- * Notifier WhatsApp via serviço Baileys externo (Plaina).
+ * Notifier WhatsApp via serviço Baileys em apps/whatsapp (mesmo monorepo).
  * O BFF NÃO embute Baileys — só chama POST {WHATSAPP_BAILEYS_URL}/send.
+ *
+ * Local: npm run dev:whatsapp → http://localhost:3003
+ * Cloud: Railway com Root Directory = apps/whatsapp
  *
  * Secrets (só servidor / .env.local):
  *   WHATSAPP_BAILEYS_URL

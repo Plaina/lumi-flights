@@ -42,6 +42,9 @@ yarn-error.log*
 *.tsbuildinfo
 apps/bff/next-env.d.ts
 
+# whatsapp baileys session (nunca versionar)
+apps/whatsapp/.data/
+
 # flutter
 apps/web/.dart_tool/
 apps/web/.flutter-plugins

@@ -1,0 +1,12 @@
+# Deploy do WhatsApp Baileys a partir da raiz do repo lumi-flights.
+# No Railway: não é obrigatório definir Root Directory.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile.whatsapp"
+
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5
+startCommand = "node src/server.mjs"

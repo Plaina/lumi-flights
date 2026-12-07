@@ -8,13 +8,16 @@ Monitorização de preços de voos **Portugal → Rio de Janeiro** (jan–mar 20
 
 ```
 apps/
-  web/    Flutter Web  → interface
-  bff/    Next.js      → BFF (API + serviços + Supabase)
+  web/       Flutter Web  → interface
+  bff/       Next.js      → BFF (API + serviços + Supabase)
+  whatsapp/  Baileys      → envio WhatsApp (processo sempre ligado)
 supabase/ migrações SQL
 ```
 
 ```
-Flutter (apps/web)  ──HTTP──►  Next.js BFF (apps/bff)  ──►  Supabase / MockFlightProvider
+Flutter (web) ──► BFF (bff) ──► Supabase / Mock
+                     │
+                     └──► WhatsApp (apps/whatsapp) ──► telemóvel
 ```
 
 ## Arranque
@@ -28,6 +31,19 @@ npm run dev:bff
 
 API em [http://localhost:3000](http://localhost:3000)  
 Health: [http://localhost:3000/api/health](http://localhost:3000/api/health)
+
+### 1b. WhatsApp (Baileys)
+
+Noutro terminal:
+
+```bash
+npm run dev:whatsapp
+```
+
+- Health: [http://localhost:3003/health](http://localhost:3003/health)
+- QR: [http://localhost:3003/qr?key=lumi-baileys-local](http://localhost:3003/qr?key=lumi-baileys-local)
+
+**Railway (mesmo repo `lumi-flights`):** Root Directory = `apps/whatsapp`, variável `WHATSAPP_BAILEYS_API_KEY`, Generate Domain, volume `/app/.data`. No BFF (Vercel) põe `WHATSAPP_BAILEYS_URL` = essa URL.
 
 ### 2. Flutter Web
 
@@ -75,31 +91,34 @@ curl -X POST http://localhost:3000/api/notificacoes/whatsapp-teste \
   -d "{\"number\":\"5599999999999\",\"text\":\"Lumi Flights teste\"}"
 ```
 
-## Publicar o BFF na Vercel
+## Publicar na Vercel (2 projetos)
 
-O deploy é do **Next.js BFF** (`apps/bff`). A UI Flutter Web é publicada à parte.
-
-Os comandos de install/build ficam na **raiz do monorepo**:
+### A) BFF (`apps/bff`) — Next.js
 
 | Ficheiro | Função |
 |----------|--------|
-| `vercel.json` | Configuração Vercel na raiz |
-| `scripts/vercel-install.sh` | `npm install` nos workspaces |
-| `scripts/vercel-build.sh` | build de `@lumi-flights/bff` |
-| `apps/bff/vercel.json` | Aponta para `../../scripts/...` quando o Root Directory é `apps/bff` |
+| `apps/bff/vercel.json` | Install/build do BFF |
+| `scripts/vercel-install.sh` / `vercel-build.sh` | npm workspaces + build Next |
 
-### Passos
+1. Novo projeto Vercel → repo `lumi-flights`
+2. **Root Directory** = `apps/bff`
+3. Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY`, Baileys, `PUBLIC_WEB_URL` (URL do Flutter)
+4. Deploy
 
-1. Importe o repositório na Vercel.
-2. Em **Project Settings → General → Root Directory**, escolha `apps/bff`  
-   (necessário para a Vercel detetar o Next.js; os scripts continuam na raiz).
-3. Em **Settings → Environment Variables**, adicione:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SECRET_KEY`
-4. Faça o deploy.
+### B) Web (`apps/web`) — Flutter Web (estático)
 
-Não foram incluídos crons de outros projetos. Quando houver jobs do Lumi Flights, adicionamos em `crons`.
+| Ficheiro | Função |
+|----------|--------|
+| `apps/web/vercel.json` | Install Flutter + `flutter build web` |
+| `scripts/vercel-web-install.sh` / `vercel-web-build.sh` | SDK + build |
+
+1. **Outro** projeto Vercel → mesmo repo
+2. **Root Directory** = `apps/web` (obrigatório — senão usa os scripts do BFF e falha)
+3. Framework Preset: **Other**
+4. Env: `BFF_BASE_URL` = URL pública do BFF (ex. `https://lumi-flights-bff.vercel.app`)
+5. Deploy
+
+Não uses a `vercel.json` da raiz para o Web. Baileys **não** vai para a Vercel.
 
 ## Supabase
 

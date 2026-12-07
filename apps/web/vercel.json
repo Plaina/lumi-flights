@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "sed -i 's/\\r$//' ../../scripts/vercel-web-install.sh ../../scripts/vercel-web-build.sh && bash ../../scripts/vercel-web-install.sh",
+  "buildCommand": "bash ../../scripts/vercel-web-build.sh",
+  "outputDirectory": "build/web",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
