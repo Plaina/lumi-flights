@@ -19,7 +19,7 @@ export interface OportunidadeAlertavel {
   bagagemConfirmadaMalas: number;
   bagagemCustoAdicionalCentavos: number;
   disponibilidadeConfirmada: boolean;
-  isSimulated: true;
+  isSimulated: boolean;
   /** Deep link Lumi (detalhe no nosso site). */
   link: string;
   /** URL para abrir a oferta e comprar (companhia / Google Flights). */

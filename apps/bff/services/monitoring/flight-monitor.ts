@@ -1,7 +1,7 @@
 import { CONFIGURACAO_PADRAO } from "@/lib/config/defaults";
 import { MONITOR_DEFAULTS } from "@/lib/config/monitor-defaults";
 import { formatarBrlDeCentavos } from "@/lib/money/cents";
-import { buscarVoos } from "@/services/flights/search";
+import { buscarVoos, obterFlightProvider } from "@/services/flights/search";
 import type { ConfiguracaoBusca } from "@/types/search-config";
 import {
   notificarOportunidade,
@@ -31,7 +31,7 @@ export interface MonitorRunResult {
     whatsappEnviado: boolean;
     motivoWhatsapp: string;
   }>;
-  isSimulated: true;
+  isSimulated: boolean;
 }
 
 export async function executarMonitor(
@@ -98,6 +98,6 @@ export async function executarMonitor(
     notificacoesEnviadas: enviadas,
     notificacoesFalhadas: falhadas,
     oportunidades,
-    isSimulated: true,
+    isSimulated: obterFlightProvider().isSimulated,
   };
 }

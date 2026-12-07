@@ -31,8 +31,11 @@ export async function GET(request: Request) {
   const ofertas = await buscarVoos(config, filtros);
 
   return jsonOk({
-    isSimulated: true,
+    isSimulated: provider.isSimulated,
     provider: provider.nome,
+    providers: ofertas
+      .map((o) => o.provider)
+      .filter((v, i, a) => Boolean(v) && a.indexOf(v) === i),
     configuracao: config,
     total: ofertas.length,
     ofertas,

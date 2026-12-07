@@ -11,5 +11,5 @@ export interface Oportunidade {
   motivo: MotivoOportunidade;
   economiaEstimadaEur: number;
   detectadaEm: string;
-  isSimulated: true;
+  isSimulated: boolean;
 }

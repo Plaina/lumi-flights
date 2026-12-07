@@ -1,13 +1,15 @@
 export type AeroportoOrigem = "LIS" | "OPO";
 export type AeroportoDestino = "GIG" | "SDU";
 
+/** Nomes conhecidos + qualquer companhia vinda de API real. */
 export type CompanhiaAerea =
   | "TAP Air Portugal"
   | "LATAM"
   | "Azul"
   | "Iberia"
   | "Air France"
-  | "Lufthansa";
+  | "Lufthansa"
+  | (string & {});
 
 export interface SegmentoVoo {
   origem: string;
@@ -33,8 +35,11 @@ export interface OfertaVoo {
   segmentos: SegmentoVoo[];
   bagagemIncluida: boolean;
   malasDespachadasPorPassageiro: number;
-  isSimulated: true;
+  /** false = oferta de API real. */
+  isSimulated: boolean;
   capturadoEm: string;
+  /** Origem da oferta (amadeus | duffel | kiwi | mock). */
+  provider?: string;
 }
 
 export interface FiltrosVoo {

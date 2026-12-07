@@ -220,6 +220,7 @@ export class MockFlightProvider implements FlightProvider {
         malasDespachadasPorPassageiro:
           config.bagagem.malasDespachadasPorPassageiro,
         isSimulated: true,
+        provider: "mock",
         // Timestamp fixo: dados fictícios estáveis para prerender do Next.js.
         capturadoEm: "2026-12-04T12:00:00.000Z",
       };

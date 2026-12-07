@@ -62,7 +62,7 @@ export function construirOportunidade(
     bagagemConfirmadaMalas: analisada.bagagemConfirmadaMalas,
     bagagemCustoAdicionalCentavos: analisada.bagagemCustoAdicionalCentavos,
     disponibilidadeConfirmada: analisada.disponibilidadeConfirmada,
-    isSimulated: true,
+    isSimulated: Boolean(analisada.oferta.isSimulated),
     link,
     linkCompra: compra.url,
     fonteLabel: compra.fonteLabel,
