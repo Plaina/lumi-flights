@@ -19,16 +19,16 @@ class NextMonitoringCard extends StatelessWidget {
   final ConfiguracaoBusca config;
   final VoidCallback? onRunNow;
 
-  /// Próximo slot simulado: a cada 6h a partir de uma âncora fixa.
+  /// Próximo slot BRT: 02, 05, 08, 11, 14, 17, 20, 23 (cron Vercel em UTC+0).
   DateTime get proximoSlot {
-    const intervaloHoras = 6;
+    const horasBrt = [2, 5, 8, 11, 14, 17, 20, 23];
     final agora = DateTime.now();
-    final ancora = DateTime(agora.year, agora.month, agora.day);
-    var slot = ancora;
-    while (!slot.isAfter(agora)) {
-      slot = slot.add(const Duration(hours: intervaloHoras));
+    for (final h in horasBrt) {
+      final slot = DateTime(agora.year, agora.month, agora.day, h);
+      if (slot.isAfter(agora)) return slot;
     }
-    return slot;
+    final amanha = agora.add(const Duration(days: 1));
+    return DateTime(amanha.year, amanha.month, amanha.day, horasBrt.first);
   }
 
   @override
@@ -62,7 +62,7 @@ class NextMonitoringCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Verificação automática de preços simulados',
+            'Verificação automática (horário de Brasília)',
             style: AppTypography.body.copyWith(color: AppColors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -86,7 +86,7 @@ class NextMonitoringCard extends StatelessWidget {
               borderRadius: AppRadius.borderMd,
             ),
             child: Text(
-              'Intervalo: a cada 6 horas · dados fictícios',
+              'Horários: 02 · 05 · 08 · 11 · 14 · 17 · 20 · 23 (Brasília)',
               style: AppTypography.caption,
             ),
           ),
