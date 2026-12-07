@@ -1,0 +1,18 @@
+{
+  "name": "lumi-flights",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/bff"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @lumi-flights/bff",
+    "dev:bff": "npm run dev -w @lumi-flights/bff",
+    "build": "npm run build -w @lumi-flights/bff",
+    "build:bff": "npm run build -w @lumi-flights/bff",
+    "start:bff": "npm run start -w @lumi-flights/bff",
+    "lint:bff": "npm run lint -w @lumi-flights/bff",
+    "dev:web": "cd apps/web && flutter run -d chrome",
+    "build:web": "cd apps/web && flutter build web"
+  }
+}
