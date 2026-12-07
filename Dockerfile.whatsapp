@@ -1,6 +1,11 @@
 # Build a partir da RAIZ do monorepo (não precisa de Root Directory no Railway)
 FROM node:20-bookworm-slim
 
+# Baileys / deps podem precisar de git durante o npm install
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git ca-certificates python3 make g++ \
+  && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 COPY apps/whatsapp/package.json ./
