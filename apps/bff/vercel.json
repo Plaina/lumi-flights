@@ -2,5 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "sed -i 's/\\r$//' ../../scripts/vercel-install.sh ../../scripts/vercel-build.sh && bash ../../scripts/vercel-install.sh",
-  "buildCommand": "bash ../../scripts/vercel-build.sh"
+  "buildCommand": "bash ../../scripts/vercel-build.sh",
+  "crons": [
+    {
+      "path": "/api/monitor/run",
+      "schedule": "0 12 * * *"
+    }
+  ]
 }
