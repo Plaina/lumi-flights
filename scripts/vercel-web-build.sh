@@ -10,8 +10,8 @@ cd "$WEB_DIR"
 FLUTTER_DIR="${FLUTTER_HOME:-$HOME/flutter}"
 export PATH="$FLUTTER_DIR/bin:$PATH"
 
-# URL do BFF em produção (definir em Environment Variables na Vercel do web)
-BFF_URL="${BFF_BASE_URL:-http://localhost:3000}"
+# URL do BFF em produção (override com BFF_BASE_URL nas env da Vercel do web)
+BFF_URL="${BFF_BASE_URL:-https://lumi-flights.vercel.app}"
 
 echo "→ building Flutter Web (release)"
 echo "→ BFF_BASE_URL=$BFF_URL"
