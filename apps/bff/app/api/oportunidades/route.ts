@@ -6,6 +6,7 @@ import { jsonOk, optionsOk } from "@/lib/api/cors";
 import { listarOportunidades } from "@/services/opportunities";
 import { listarOportunidadesPersistidas } from "@/services/monitoring/opportunity-repository";
 import type { OportunidadeAlertavel } from "@/services/monitoring/store";
+import { obterFlightProvider } from "@/services/flights/search";
 
 export function OPTIONS() {
   return optionsOk();
@@ -13,6 +14,7 @@ export function OPTIONS() {
 
 function alertavelParaLista(op: OportunidadeAlertavel) {
   const limiarAlerta = MONITOR_DEFAULTS.precoMaximoCentavos;
+  const precoBrl = op.precoBrlCentavos / 100;
   return {
     id: op.id,
     motivo:
@@ -22,14 +24,11 @@ function alertavelParaLista(op: OportunidadeAlertavel) {
     economiaEstimadaEur: Math.max(
       0,
       Math.round(
-        MONITOR_DEFAULTS.sitePrecoMaximoCentavos /
-          100 /
-          MONITOR_DEFAULTS.eurBrlRate -
-          op.precoEurCentavos / 100,
+        MONITOR_DEFAULTS.sitePrecoMaximoCentavos / 100 - precoBrl,
       ),
     ),
     detectadaEm: op.detectadaEm,
-    isSimulated: true,
+    isSimulated: Boolean(op.isSimulated),
     linkCompra: op.linkCompra,
     fonteLabel: op.fonteLabel,
     precoBrlCentavos: op.precoBrlCentavos,
@@ -39,9 +38,12 @@ function alertavelParaLista(op: OportunidadeAlertavel) {
       destino: op.destino,
       dataIda: op.dataIda,
       companhiaPrincipal: op.companhia,
-      precoTotalEur: op.precoEurCentavos / 100,
+      // Campo histórico: valor em BRL para a UI
+      precoTotalEur: precoBrl,
+      moeda: "BRL",
       duracaoTotalMinutos: op.duracaoMinutos,
       escalas: op.escalas,
+      isSimulated: Boolean(op.isSimulated),
       capturadoEm: op.detectadaEm,
     },
   };
@@ -62,8 +64,9 @@ export async function GET(request: Request) {
       ? persistidas.map(alertavelParaLista)
       : await listarOportunidades(config);
 
+  const provider = obterFlightProvider();
   return jsonOk({
-    isSimulated: true,
+    isSimulated: provider.isSimulated,
     fonte: persistidas.length > 0
       ? isSupabaseConfigured()
         ? "supabase"

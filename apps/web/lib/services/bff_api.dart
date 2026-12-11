@@ -47,7 +47,7 @@ class BffApi {
     );
   }
 
-  Future<List<OfertaVoo>> fetchVoos({
+  Future<VoosResultado> fetchVoos({
     String? origem,
     String? destino,
     num? precoMaximoEur,
@@ -73,9 +73,13 @@ class BffApi {
 
     final json = await _getJson('/api/voos', query.isEmpty ? null : query);
     final list = json['ofertas'] as List<dynamic>? ?? [];
-    return list
-        .map((e) => OfertaVoo.fromJson(e as Map<String, dynamic>))
-        .toList();
+    return VoosResultado(
+      ofertas: list
+          .map((e) => OfertaVoo.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      isSimulated: json['isSimulated'] as bool? ?? true,
+      provider: json['provider'] as String?,
+    );
   }
 
   Future<List<InstantaneoPreco>> fetchHistorico({

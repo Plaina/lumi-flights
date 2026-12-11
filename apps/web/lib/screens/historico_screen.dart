@@ -48,7 +48,7 @@ class _HistoricoScreenState extends State<HistoricoScreen> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Instantâneos fictícios gerados pelo BFF.',
+              'Histórico de preços capturados pelo BFF (valores em R\$).',
               style: TextStyle(color: AppTheme.textoSuave),
             ),
             const SizedBox(height: 16),
@@ -63,7 +63,7 @@ class _HistoricoScreenState extends State<HistoricoScreen> {
                     '${rotuloEscalas(item.escalas)} · capturado ${item.capturadoEm}',
                   ),
                   trailing: Text(
-                    formatEuro(item.precoTotalEur),
+                    formatBrl(item.precoTotalEur),
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       color: AppTheme.marcaForte,

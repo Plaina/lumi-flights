@@ -63,9 +63,9 @@ export class SerpApiGoogleFlightsProvider implements FlightProvider {
         arrival_id: config.destino,
         outbound_date: dataIda,
         type: "2", // one-way
-        currency: "EUR",
-        hl: "pt",
-        gl: "pt",
+        currency: "BRL",
+        hl: "pt-br",
+        gl: "br",
         adults: String(adultos),
         api_key: key,
       });
@@ -125,6 +125,7 @@ export class SerpApiGoogleFlightsProvider implements FlightProvider {
           companhiaPrincipal: segmentos[0]?.companhia || "Companhia desconhecida",
           precoTotalEur: price,
           precoPorPassageiroEur: price / pax,
+          moeda: "BRL",
           duracaoTotalMinutos:
             Number(row.total_duration || 0) ||
             segmentos.reduce((a, s) => a + s.duracaoMinutos, 0),

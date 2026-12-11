@@ -46,10 +46,16 @@ export function analisarOferta(
   const bagagemCustoAdicionalCentavos = 0;
   const disponibilidadeConfirmada = true;
 
-  const precoEurCentavos = reaisParaCentavos(oferta.precoTotalEur);
+  // Após normalizarOfertaParaBrl, preços já vêm em BRL (moeda=BRL).
   const precoBrlCentavos =
-    eurParaBrlCentavos(oferta.precoTotalEur, rate) +
+    (oferta.moeda === "BRL"
+      ? reaisParaCentavos(oferta.precoTotalEur)
+      : eurParaBrlCentavos(oferta.precoTotalEur, rate)) +
     bagagemCustoAdicionalCentavos;
+  const precoEurCentavos =
+    oferta.moeda === "BRL"
+      ? reaisParaCentavos(oferta.precoTotalEur / rate)
+      : reaisParaCentavos(oferta.precoTotalEur);
 
   const numeroVoo = oferta.segmentos[0]?.numeroVoo ?? "";
   const itinerarioKey = oferta.segmentos

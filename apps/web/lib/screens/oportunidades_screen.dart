@@ -106,7 +106,7 @@ class _OportunidadesScreenState extends State<OportunidadesScreen> {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(
-                              formatEuro(item.oferta.precoTotalEur),
+                              formatBrl(item.oferta.precoTotalEur),
                               style: AppTypography.price,
                             ),
                             IconButton(

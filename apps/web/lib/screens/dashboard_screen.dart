@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/airports.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
 import '../core/theme/app_spacing.dart';
@@ -69,12 +70,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
       widget.api.fetchOportunidades(origem: _origem, destino: _destino),
     ]);
 
+    final voos = results[0] as VoosResultado;
     final config = base.copyWith(origem: _origem, destino: _destino);
 
     return _DashboardData(
       config: config,
-      ofertas: _ordenarOfertas(results[0] as List<OfertaVoo>),
+      ofertas: _ordenarOfertas(voos.ofertas),
       oportunidades: results[1] as List<Oportunidade>,
+      isSimulated: voos.isSimulated,
+      provider: voos.provider,
     );
   }
 
@@ -124,7 +128,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (snapshot.hasError) {
           return EmptyState(
             title: 'Não foi possível carregar',
-            message: '${snapshot.error}\nConfirme que o BFF está em localhost:3000.',
+            message: '${snapshot.error}\nConfirme a URL do BFF (BFF_BASE_URL).',
             actionLabel: 'Tentar de novo',
             onAction: _aplicarFiltros,
             icon: Icons.cloud_off_outlined,
@@ -167,8 +171,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       width: cardWidth,
                       child: StatCard(
                         label: 'Menor preço',
-                        value: menor == null ? '—' : formatEuro(menor),
-                        detail: 'Melhor oferta do filtro',
+                        value: menor == null ? '—' : formatBrl(menor),
+                        detail: data.isSimulated
+                            ? 'Mock (sem API)'
+                            : 'Melhor oferta · ${data.provider ?? 'API'}',
                         icon: Icons.trending_down,
                         featured: true,
                       ),
@@ -220,22 +226,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       SizedBox(
-                        width: 200,
+                        width: 240,
                         child: DropdownButtonFormField<String>(
                           // ignore: deprecated_member_use
                           value: _origem,
+                          isExpanded: true,
                           decoration: const InputDecoration(
                             labelText: 'Origem',
                           ),
-                          items: const [
-                            DropdownMenuItem(
-                              value: 'LIS',
-                              child: Text('Lisboa (LIS)'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'OPO',
-                              child: Text('Porto (OPO)'),
-                            ),
+                          items: [
+                            for (final a in kAeroportos)
+                              DropdownMenuItem(
+                                value: a.codigo,
+                                child: Text(
+                                  a.rotulo,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                           ],
                           onChanged: (v) {
                             if (v != null) _atualizarRota(origem: v);
@@ -247,18 +254,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         child: DropdownButtonFormField<String>(
                           // ignore: deprecated_member_use
                           value: _destino,
+                          isExpanded: true,
                           decoration: const InputDecoration(
                             labelText: 'Destino',
                           ),
-                          items: const [
-                            DropdownMenuItem(
-                              value: 'GIG',
-                              child: Text('Rio – Galeão (GIG)'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'SDU',
-                              child: Text('Rio – Santos Dumont (SDU)'),
-                            ),
+                          items: [
+                            for (final a in kAeroportos)
+                              DropdownMenuItem(
+                                value: a.codigo,
+                                child: Text(
+                                  a.rotulo,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                           ],
                           onChanged: (v) {
                             if (v != null) _atualizarRota(destino: v);
@@ -271,7 +279,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           controller: _precoCtrl,
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                            labelText: 'Preço máximo (€)',
+                            labelText: r'Preço máximo (R$)',
                           ),
                         ),
                       ),
@@ -336,7 +344,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(flex: 3, child: _graficoCard(data.ofertas)),
+                  Expanded(
+                    flex: 3,
+                    child: _graficoCard(
+                      data.ofertas,
+                      isSimulated: data.isSimulated,
+                    ),
+                  ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     flex: 2,
@@ -348,7 +362,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ],
               )
             else ...[
-              _graficoCard(data.ofertas),
+              _graficoCard(data.ofertas, isSimulated: data.isSimulated),
               const SizedBox(height: AppSpacing.md),
               NextMonitoringCard(
                 config: data.config,
@@ -376,9 +390,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: PriceCard(
                     route: '${o.origem} → ${o.destino}',
                     airline: o.companhiaPrincipal,
-                    priceLabel: formatEuro(o.precoTotalEur),
+                    priceLabel: formatBrl(o.precoTotalBrl),
                     meta:
-                        '${o.dataIda} · ${formatDuracao(o.duracaoTotalMinutos)} · ${rotuloEscalas(o.escalas)} · fictício',
+                        '${o.dataIda} · ${formatDuracao(o.duracaoTotalMinutos)} · ${rotuloEscalas(o.escalas)}'
+                        '${o.provider != null ? ' · ${o.provider}' : ''}',
                     badgeLabel: o.escalas == 0 ? 'Direto' : null,
                     badgeTone: StatusBadgeTone.info,
                   ),
@@ -390,7 +405,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _graficoCard(List<OfertaVoo> ofertas) {
+  Widget _graficoCard(List<OfertaVoo> ofertas, {required bool isSimulated}) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
@@ -406,9 +421,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Expanded(
                 child: Text('Valores encontrados', style: AppTypography.h2),
               ),
-              const StatusBadge(
-                label: 'Simulado',
-                tone: StatusBadgeTone.warning,
+              StatusBadge(
+                label: isSimulated ? 'Simulado' : 'API real',
+                tone: isSimulated
+                    ? StatusBadgeTone.warning
+                    : StatusBadgeTone.success,
               ),
             ],
           ),
@@ -418,7 +435,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: AppTypography.caption,
           ),
           const SizedBox(height: AppSpacing.lg),
-          PriceBarChart(ofertas: ofertas),
+          PriceBarChart(ofertas: ofertas, isSimulated: isSimulated),
         ],
       ),
     );
@@ -430,9 +447,13 @@ class _DashboardData {
     required this.config,
     required this.ofertas,
     required this.oportunidades,
+    required this.isSimulated,
+    this.provider,
   });
 
   final ConfiguracaoBusca config;
   final List<OfertaVoo> ofertas;
   final List<Oportunidade> oportunidades;
+  final bool isSimulated;
+  final String? provider;
 }

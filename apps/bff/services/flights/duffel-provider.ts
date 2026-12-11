@@ -107,9 +107,9 @@ export class DuffelFlightProvider implements FlightProvider {
         );
 
         const amount = Number(offer.total_amount || 0);
+        if (!Number.isFinite(amount) || amount <= 0) continue;
         const currency = String(offer.total_currency || "EUR").toUpperCase();
-        // Só aceitamos EUR nesta fase (limiares do produto)
-        if (currency !== "EUR") continue;
+        const moeda = currency === "BRL" ? "BRL" : "EUR";
 
         const pax = passengers.length || 1;
         ofertas.push({
@@ -121,6 +121,7 @@ export class DuffelFlightProvider implements FlightProvider {
           companhiaPrincipal: segmentos[0]?.companhia || "Companhia desconhecida",
           precoTotalEur: amount,
           precoPorPassageiroEur: amount / pax,
+          moeda,
           duracaoTotalMinutos:
             parseDuracaoIso(slice?.duration) ||
             segmentos.reduce((a, s) => a + s.duracaoMinutos, 0),

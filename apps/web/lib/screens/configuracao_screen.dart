@@ -108,9 +108,9 @@ class _ConfiguracaoScreenState extends State<ConfiguracaoScreen> {
                     ),
                     _linha('Limiar no site', r'R$ 15.000'),
                     _linha('Alerta WhatsApp', r'R$ 12.000'),
-                    _linha(
-                      'Limiar legado (EUR)',
-                      '€${c.limiarOportunidadeEur}',
+                    const Text(
+                      'Troque a rota no Dashboard (origem/destino).',
+                      style: TextStyle(color: AppTheme.textoSuave, fontSize: 13),
                     ),
                   ],
                 ),

@@ -1,26 +1,18 @@
-import type { AeroportoDestino, AeroportoOrigem } from "@/types/flight";
 import type { ConfiguracaoBusca } from "@/types/search-config";
+import { isCodigoIata } from "@/lib/flights/airports";
 import { CONFIGURACAO_PADRAO } from "./defaults";
-
-function isOrigem(valor: string | null): valor is AeroportoOrigem {
-  return valor === "LIS" || valor === "OPO";
-}
-
-function isDestino(valor: string | null): valor is AeroportoDestino {
-  return valor === "GIG" || valor === "SDU";
-}
 
 /** Monta a configuração de busca a partir de query params (rota editável). */
 export function resolverConfiguracao(
   searchParams: URLSearchParams,
 ): ConfiguracaoBusca {
-  const origemParam = searchParams.get("origem");
-  const destinoParam = searchParams.get("destino");
+  const origemParam = searchParams.get("origem")?.trim().toUpperCase() ?? null;
+  const destinoParam = searchParams.get("destino")?.trim().toUpperCase() ?? null;
 
   return {
     ...CONFIGURACAO_PADRAO,
-    origem: isOrigem(origemParam) ? origemParam : CONFIGURACAO_PADRAO.origem,
-    destino: isDestino(destinoParam)
+    origem: isCodigoIata(origemParam) ? origemParam : CONFIGURACAO_PADRAO.origem,
+    destino: isCodigoIata(destinoParam)
       ? destinoParam
       : CONFIGURACAO_PADRAO.destino,
   };

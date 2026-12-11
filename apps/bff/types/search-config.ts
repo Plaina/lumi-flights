@@ -1,4 +1,4 @@
-import type { AeroportoDestino, AeroportoOrigem } from "./flight";
+import type { CodigoIata } from "./flight";
 
 export interface PassageirosConfig {
   adultos: number;
@@ -13,8 +13,8 @@ export interface BagagemConfig {
 
 export interface ConfiguracaoBusca {
   id: string;
-  origem: AeroportoOrigem;
-  destino: AeroportoDestino;
+  origem: CodigoIata;
+  destino: CodigoIata;
   dataInicio: string;
   dataFim: string;
   passageiros: PassageirosConfig;

@@ -75,6 +75,8 @@ class OfertaVoo {
     required this.precoTotalEur,
     required this.duracaoTotalMinutos,
     required this.escalas,
+    this.isSimulated = false,
+    this.provider,
   });
 
   final String id;
@@ -82,9 +84,14 @@ class OfertaVoo {
   final String destino;
   final String dataIda;
   final String companhiaPrincipal;
+  /// Valor total em BRL (nome histórico `precoTotalEur`).
   final num precoTotalEur;
   final int duracaoTotalMinutos;
   final int escalas;
+  final bool isSimulated;
+  final String? provider;
+
+  num get precoTotalBrl => precoTotalEur;
 
   factory OfertaVoo.fromJson(Map<String, dynamic> json) {
     return OfertaVoo(
@@ -96,8 +103,22 @@ class OfertaVoo {
       precoTotalEur: json['precoTotalEur'] as num,
       duracaoTotalMinutos: (json['duracaoTotalMinutos'] as num).toInt(),
       escalas: (json['escalas'] as num).toInt(),
+      isSimulated: json['isSimulated'] as bool? ?? false,
+      provider: json['provider'] as String?,
     );
   }
+}
+
+class VoosResultado {
+  const VoosResultado({
+    required this.ofertas,
+    required this.isSimulated,
+    this.provider,
+  });
+
+  final List<OfertaVoo> ofertas;
+  final bool isSimulated;
+  final String? provider;
 }
 
 class InstantaneoPreco {

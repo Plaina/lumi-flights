@@ -1,4 +1,5 @@
 import { CONFIGURACAO_PADRAO } from "@/lib/config/defaults";
+import { normalizarOfertasParaBrl } from "@/lib/flights/normalize-brl";
 import type { FiltrosVoo, OfertaVoo } from "@/types/flight";
 import type { ConfiguracaoBusca } from "@/types/search-config";
 import { AmadeusFlightProvider } from "./amadeus-provider";
@@ -72,7 +73,16 @@ export async function buscarVoos(
   config: ConfiguracaoBusca = CONFIGURACAO_PADRAO,
   filtros?: FiltrosVoo,
 ): Promise<OfertaVoo[]> {
-  return providerAtual.buscarOfertas(config, filtros);
+  // Preço máximo é em BRL — filtrar só depois da conversão.
+  const filtrosSemPreco = filtros
+    ? { ...filtros, precoMaximoEur: null }
+    : undefined;
+  const ofertas = await providerAtual.buscarOfertas(config, filtrosSemPreco);
+  const emBrl = normalizarOfertasParaBrl(ofertas);
+  if (filtros?.precoMaximoEur != null) {
+    return emBrl.filter((o) => o.precoTotalEur <= filtros.precoMaximoEur!);
+  }
+  return emBrl;
 }
 
 export function listarProvidersConfigurados(): string[] {

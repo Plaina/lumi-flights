@@ -1,8 +1,16 @@
 import 'package:intl/intl.dart';
 
-final _euro = NumberFormat.currency(locale: 'pt_PT', symbol: '€', decimalDigits: 0);
+final _brl = NumberFormat.currency(
+  locale: 'pt_BR',
+  symbol: r'R$',
+  decimalDigits: 0,
+);
 
-String formatEuro(num valor) => _euro.format(valor);
+/// Formata valor em reais (BRL). O BFF devolve preços já em BRL.
+String formatBrl(num valor) => _brl.format(valor);
+
+@Deprecated('Use formatBrl')
+String formatEuro(num valor) => formatBrl(valor);
 
 String formatDuracao(int minutos) {
   final h = minutos ~/ 60;

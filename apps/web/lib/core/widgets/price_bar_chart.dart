@@ -17,10 +17,12 @@ class PriceBarChart extends StatefulWidget {
     super.key,
     required this.ofertas,
     this.height = 260,
+    this.isSimulated = false,
   });
 
   final List<OfertaVoo> ofertas;
   final double height;
+  final bool isSimulated;
 
   @override
   State<PriceBarChart> createState() => _PriceBarChartState();
@@ -32,7 +34,10 @@ class _PriceBarChartState extends State<PriceBarChart> {
   Future<void> _abrirDetalhes(OfertaVoo oferta) async {
     await showDialog<void>(
       context: context,
-      builder: (context) => _OfertaDetalheDialog(oferta: oferta),
+      builder: (context) => _OfertaDetalheDialog(
+        oferta: oferta,
+        isSimulated: widget.isSimulated || oferta.isSimulated,
+      ),
     );
   }
 
@@ -126,7 +131,7 @@ class _BarraPreco extends StatelessWidget {
                   borderRadius: AppRadius.borderSm,
                 ),
                 child: Text(
-                  formatEuro(oferta.precoTotalEur),
+                  formatBrl(oferta.precoTotalBrl),
                   style: AppTypography.caption.copyWith(
                     color: AppColors.white,
                     fontWeight: FontWeight.w700,
@@ -183,9 +188,13 @@ class _BarraPreco extends StatelessWidget {
 }
 
 class _OfertaDetalheDialog extends StatelessWidget {
-  const _OfertaDetalheDialog({required this.oferta});
+  const _OfertaDetalheDialog({
+    required this.oferta,
+    required this.isSimulated,
+  });
 
   final OfertaVoo oferta;
+  final bool isSimulated;
 
   @override
   Widget build(BuildContext context) {
@@ -200,18 +209,25 @@ class _OfertaDetalheDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const StatusBadge(
-              label: 'Dados fictícios',
-              tone: StatusBadgeTone.warning,
+            StatusBadge(
+              label: isSimulated ? 'Dados simulados' : 'API real',
+              tone: isSimulated
+                  ? StatusBadgeTone.warning
+                  : StatusBadgeTone.success,
             ),
             const SizedBox(height: AppSpacing.md),
-            Text(formatEuro(oferta.precoTotalEur), style: AppTypography.priceLg),
+            Text(formatBrl(oferta.precoTotalBrl), style: AppTypography.priceLg),
             const SizedBox(height: AppSpacing.md),
             _linha('Companhia', oferta.companhiaPrincipal),
             _linha('Data de ida', oferta.dataIda),
             _linha('Duração', formatDuracao(oferta.duracaoTotalMinutos)),
             _linha('Escalas', rotuloEscalas(oferta.escalas)),
-            _linha('Tipo', 'Oferta simulada · sem compra automática'),
+            _linha(
+              'Fonte',
+              isSimulated
+                  ? 'Mock · sem compra automática'
+                  : '${oferta.provider ?? 'API'} · confirme antes de comprar',
+            ),
           ],
         ),
       ),
