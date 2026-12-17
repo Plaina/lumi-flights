@@ -53,7 +53,7 @@ class AppSidebar extends StatelessWidget {
                 AppSpacing.md,
                 AppSpacing.md,
               ),
-              child: BrandLogo(),
+              child: BrandLogo(height: 48),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),

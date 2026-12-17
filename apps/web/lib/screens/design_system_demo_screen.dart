@@ -53,16 +53,15 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
 
         _sectionTitle('Identidade'),
         AppCard(
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const BrandLogo(height: 56, showWordmark: true),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                child: Text(
-                  'Monitorização elegante de passagens aéreas.',
-                  style: AppTypography.body.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+              const BrandLogo(height: 72, showWordmark: true),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                'Marca oficial (órbita + estrela). Também no sidebar e no header mobile.',
+                style: AppTypography.body.copyWith(
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
