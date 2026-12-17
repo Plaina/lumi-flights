@@ -7,6 +7,7 @@ export 'confirmation_dialog.dart';
 export 'empty_state.dart';
 export 'loading_state.dart';
 export 'next_monitoring_card.dart';
+export 'oferta_detalhe_dialog.dart';
 export 'price_bar_chart.dart';
 export 'price_card.dart';
 export 'primary_button.dart';

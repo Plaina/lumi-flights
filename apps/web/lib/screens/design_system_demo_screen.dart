@@ -55,21 +55,14 @@ class _DesignSystemDemoScreenState extends State<DesignSystemDemoScreen> {
         AppCard(
           child: Row(
             children: [
-              Image.asset('assets/brand/logo.png', height: 64),
+              const BrandLogo(height: 56, showWordmark: true),
               const SizedBox(width: AppSpacing.lg),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Lumi Flights', style: AppTypography.h2),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      'Monitorização elegante de passagens aéreas.',
-                      style: AppTypography.body.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  'Monitorização elegante de passagens aéreas.',
+                  style: AppTypography.body.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
             ],

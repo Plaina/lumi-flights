@@ -6,23 +6,22 @@ import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
-import 'primary_button.dart';
-import 'secondary_button.dart';
-import 'status_badge.dart';
+import 'oferta_detalhe_dialog.dart';
 
-/// Gráfico de barras dos preços encontrados.
-/// Hover mostra dados da passagem; clique abre detalhes.
+/// Gráfico de barras dos melhores preços (limitado para permanecer legível).
 class PriceBarChart extends StatefulWidget {
   const PriceBarChart({
     super.key,
     required this.ofertas,
-    this.height = 260,
+    this.height = 280,
     this.isSimulated = false,
+    this.maxBarras = 14,
   });
 
   final List<OfertaVoo> ofertas;
   final double height;
   final bool isSimulated;
+  final int maxBarras;
 
   @override
   State<PriceBarChart> createState() => _PriceBarChartState();
@@ -31,19 +30,17 @@ class PriceBarChart extends StatefulWidget {
 class _PriceBarChartState extends State<PriceBarChart> {
   int? _hoveredIndex;
 
-  Future<void> _abrirDetalhes(OfertaVoo oferta) async {
-    await showDialog<void>(
-      context: context,
-      builder: (context) => _OfertaDetalheDialog(
-        oferta: oferta,
-        isSimulated: widget.isSimulated || oferta.isSimulated,
-      ),
-    );
+  List<OfertaVoo> get _visiveis {
+    final lista = [...widget.ofertas]
+      ..sort((a, b) => a.precoTotalEur.compareTo(b.precoTotalEur));
+    if (lista.length <= widget.maxBarras) return lista;
+    return lista.take(widget.maxBarras).toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.ofertas.isEmpty) {
+    final ofertas = _visiveis;
+    if (ofertas.isEmpty) {
       return SizedBox(
         height: widget.height,
         child: Center(
@@ -55,33 +52,47 @@ class _PriceBarChartState extends State<PriceBarChart> {
       );
     }
 
-    final maxPreco = widget.ofertas
-        .map((o) => o.precoTotalEur.toDouble())
-        .reduce((a, b) => a > b ? a : b);
+    final maxPreco =
+        ofertas.map((o) => o.precoTotalEur.toDouble()).reduce((a, b) => a > b ? a : b);
 
-    return SizedBox(
-      height: widget.height,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.ofertas.length > widget.maxBarras)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Text(
+              'A mostrar as ${ofertas.length} ofertas mais baratas '
+              '(de ${widget.ofertas.length})',
+              style: AppTypography.caption,
+            ),
+          ),
+        SizedBox(
+          height: widget.height,
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              for (var i = 0; i < widget.ofertas.length; i++) ...[
-                if (i > 0) const SizedBox(width: AppSpacing.xs),
+              for (var i = 0; i < ofertas.length; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
                 Expanded(
                   child: _BarraPreco(
-                    oferta: widget.ofertas[i],
+                    oferta: ofertas[i],
                     maxPreco: maxPreco,
                     highlighted: _hoveredIndex == i,
-                    onHover: (h) => setState(() => _hoveredIndex = h ? i : null),
-                    onTap: () => _abrirDetalhes(widget.ofertas[i]),
+                    onHover: (h) =>
+                        setState(() => _hoveredIndex = h ? i : null),
+                    onTap: () => showOfertaDetalhe(
+                      context,
+                      oferta: ofertas[i],
+                      isSimulated: widget.isSimulated,
+                    ),
                   ),
                 ),
               ],
             ],
-          );
-        },
-      ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -107,6 +118,9 @@ class _BarraPreco extends StatelessWidget {
     final barColor = highlighted
         ? AppColors.burgundy
         : (oferta.escalas == 0 ? AppColors.caramel : AppColors.softSand);
+    final dataCurta = oferta.dataIda.length >= 10
+        ? oferta.dataIda.substring(5)
+        : oferta.dataIda;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -117,25 +131,29 @@ class _BarraPreco extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            AnimatedOpacity(
-              duration: const Duration(milliseconds: 120),
-              opacity: highlighted ? 1 : 0,
-              child: Container(
-                margin: const EdgeInsets.only(bottom: AppSpacing.xs),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs,
-                  vertical: AppSpacing.xxs,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.chocolate,
-                  borderRadius: AppRadius.borderSm,
-                ),
-                child: Text(
-                  formatBrl(oferta.precoTotalBrl),
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+            SizedBox(
+              height: 28,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 120),
+                opacity: highlighted ? 1 : 0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.chocolate,
+                    borderRadius: AppRadius.borderSm,
+                  ),
+                  child: Text(
+                    formatBrl(oferta.precoTotalBrl),
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 10,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
@@ -144,22 +162,23 @@ class _BarraPreco extends StatelessWidget {
               child: Align(
                 alignment: Alignment.bottomCenter,
                 child: FractionallySizedBox(
-                  heightFactor: 0.28 + (ratio * 0.72),
+                  heightFactor: 0.22 + (ratio * 0.78),
                   widthFactor: 1,
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
                     decoration: BoxDecoration(
                       color: barColor,
                       borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(12),
-                        bottom: Radius.circular(6),
+                        top: Radius.circular(10),
+                        bottom: Radius.circular(4),
                       ),
                       boxShadow: highlighted
                           ? [
                               BoxShadow(
-                                color: AppColors.burgundy.withValues(alpha: 0.28),
-                                blurRadius: 16,
-                                offset: const Offset(0, 6),
+                                color:
+                                    AppColors.burgundy.withValues(alpha: 0.28),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
                               ),
                             ]
                           : null,
@@ -168,95 +187,20 @@ class _BarraPreco extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: 4),
             Text(
-              oferta.origem,
+              dataCurta,
               style: AppTypography.caption.copyWith(
+                fontSize: 10,
                 fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
-                color: highlighted ? AppColors.burgundy : AppColors.textSecondary,
+                color: highlighted
+                    ? AppColors.burgundy
+                    : AppColors.textSecondary,
               ),
-            ),
-            Text(
-              oferta.dataIda.substring(5),
-              style: AppTypography.caption.copyWith(fontSize: 10),
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _OfertaDetalheDialog extends StatelessWidget {
-  const _OfertaDetalheDialog({
-    required this.oferta,
-    required this.isSimulated,
-  });
-
-  final OfertaVoo oferta;
-  final bool isSimulated;
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(
-        '${oferta.origem} → ${oferta.destino}',
-        style: AppTypography.h2,
-      ),
-      content: SizedBox(
-        width: 420,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            StatusBadge(
-              label: isSimulated ? 'Dados simulados' : 'API real',
-              tone: isSimulated
-                  ? StatusBadgeTone.warning
-                  : StatusBadgeTone.success,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(formatBrl(oferta.precoTotalBrl), style: AppTypography.priceLg),
-            const SizedBox(height: AppSpacing.md),
-            _linha('Companhia', oferta.companhiaPrincipal),
-            _linha('Data de ida', oferta.dataIda),
-            _linha('Duração', formatDuracao(oferta.duracaoTotalMinutos)),
-            _linha('Escalas', rotuloEscalas(oferta.escalas)),
-            _linha(
-              'Fonte',
-              isSimulated
-                  ? 'Mock · sem compra automática'
-                  : '${oferta.provider ?? 'API'} · confirme antes de comprar',
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        SecondaryButton(
-          label: 'Fechar',
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        PrimaryButton(
-          label: 'Guardar interesse',
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ],
-    );
-  }
-
-  Widget _linha(String label, String valor) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 120,
-            child: Text(label, style: AppTypography.caption),
-          ),
-          Expanded(
-            child: Text(valor, style: AppTypography.bodyStrong),
-          ),
-        ],
       ),
     );
   }

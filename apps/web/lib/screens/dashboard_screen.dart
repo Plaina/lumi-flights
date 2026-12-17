@@ -29,6 +29,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String _origem = 'LIS';
   String _destino = 'GIG';
   bool _rotaPronta = false;
+  static const _limiteListaInicial = 40;
+  bool _mostrarTodasOfertas = false;
 
   @override
   void initState() {
@@ -83,7 +85,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   void _aplicarFiltros() {
-    setState(() => _future = _carregar());
+    setState(() {
+      _mostrarTodasOfertas = false;
+      _future = _carregar();
+    });
   }
 
   Future<void> _correrMonitor() async {
@@ -113,6 +118,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() {
       if (origem != null) _origem = origem;
       if (destino != null) _destino = destino;
+      _mostrarTodasOfertas = false;
       _future = _carregar();
     });
   }
@@ -374,7 +380,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Text('Ofertas encontradas', style: AppTypography.h2),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Passe o rato nas barras do gráfico ou clique para ver detalhes.',
+              'Clique num card ou numa barra do gráfico para ver detalhes e comprar.',
               style: AppTypography.caption,
             ),
             const SizedBox(height: AppSpacing.md),
@@ -383,8 +389,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 title: 'Sem ofertas',
                 message: 'Nenhuma oferta corresponde aos filtros atuais.',
               )
-            else
-              ...data.ofertas.map(
+            else ...[
+              ...(_mostrarTodasOfertas
+                      ? data.ofertas
+                      : data.ofertas.take(_limiteListaInicial))
+                  .map(
                 (o) => Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: PriceCard(
@@ -396,9 +405,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         '${o.provider != null ? ' · ${o.provider}' : ''}',
                     badgeLabel: o.escalas == 0 ? 'Direto' : null,
                     badgeTone: StatusBadgeTone.info,
+                    onTap: () => showOfertaDetalhe(
+                      context,
+                      oferta: o,
+                      isSimulated: data.isSimulated,
+                    ),
                   ),
                 ),
               ),
+              if (!_mostrarTodasOfertas &&
+                  data.ofertas.length > _limiteListaInicial) ...[
+                const SizedBox(height: AppSpacing.sm),
+                SecondaryButton(
+                  label:
+                      'Mostrar todas (${data.ofertas.length})',
+                  expanded: true,
+                  onPressed: () =>
+                      setState(() => _mostrarTodasOfertas = true),
+                ),
+              ],
+            ],
           ],
         );
       },
