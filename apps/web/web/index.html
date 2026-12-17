@@ -18,12 +18,14 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="Lumi Flights — monitorização de passagens com alertas WhatsApp.">
+  <meta name="theme-color" content="#542B36">
 
-  <!-- iOS meta tags & icons -->
+  <!-- iOS: adicionar ao ecrã inicial -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="lumi_flights_web">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Lumi Flights">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
@@ -31,6 +33,57 @@
 
   <title>Lumi Flights</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- PWA: guarda o prompt de instalação para o botão no app -->
+  <script>
+    (function () {
+      var api = {
+        deferred: null,
+        installed: false,
+        canInstall: function () {
+          return !!api.deferred && !api.installed;
+        },
+        isStandalone: function () {
+          return (
+            window.matchMedia("(display-mode: standalone)").matches ||
+            window.navigator.standalone === true
+          );
+        },
+        isIos: function () {
+          var ua = window.navigator.userAgent || "";
+          return /iPad|iPhone|iPod/.test(ua) ||
+            (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        },
+        promptInstall: function () {
+          if (!api.deferred) {
+            return Promise.resolve({ ok: false, reason: "unavailable" });
+          }
+          var ev = api.deferred;
+          api.deferred = null;
+          ev.prompt();
+          return ev.userChoice.then(function (choice) {
+            window.dispatchEvent(new Event("lumi-pwa-changed"));
+            return {
+              ok: choice.outcome === "accepted",
+              reason: choice.outcome,
+            };
+          });
+        },
+      };
+      window.__lumiPwa = api;
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        api.deferred = e;
+        window.dispatchEvent(new Event("lumi-pwa-changed"));
+      });
+      window.addEventListener("appinstalled", function () {
+        api.deferred = null;
+        api.installed = true;
+        window.dispatchEvent(new Event("lumi-pwa-changed"));
+      });
+    })();
+  </script>
 
   <!-- Travelpayouts Drive (afiliado) — projecto lumi-flights-web -->
   <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
@@ -44,14 +97,6 @@
   </script>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

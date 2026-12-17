@@ -47,7 +47,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
               const SizedBox(width: AppSpacing.xs),
             ],
             if (!wide && showLogoOnMobile) ...[
-              const BrandLogo(height: 28, compact: true),
+              const BrandLogo(height: 40, compact: true),
               const SizedBox(width: AppSpacing.md),
             ],
             Expanded(

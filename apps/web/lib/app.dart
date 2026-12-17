@@ -158,7 +158,17 @@ class _HomeShellState extends State<HomeShell> {
                 items: _items,
                 selectedId: _selectedId,
                 onSelect: _select,
-                footer: Text('Dados simulados', style: AppTypography.caption),
+                footer: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const InstallAppButton(),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'Site ≤ R\$ 15k · alerta < R\$ 12k',
+                      style: AppTypography.caption,
+                    ),
+                  ],
+                ),
               ),
             ),
       body: Row(
@@ -168,16 +178,16 @@ class _HomeShellState extends State<HomeShell> {
               items: _items,
               selectedId: _selectedId,
               onSelect: _select,
-              footer: Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: AppColors.warmIvory,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  'Site ≤ R\$ 15k · alerta < R\$ 12k',
-                  style: AppTypography.caption,
-                ),
+              footer: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const InstallAppButton(),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Site ≤ R\$ 15k · alerta < R\$ 12k',
+                    style: AppTypography.caption,
+                  ),
+                ],
               ),
             ),
           Expanded(
@@ -189,12 +199,13 @@ class _HomeShellState extends State<HomeShell> {
                   onMenuPressed: wide
                       ? null
                       : () => _scaffoldKey.currentState?.openDrawer(),
-                  actions: [
-                    const StatusBadge(
+                  actions: const [
+                    InstallAppButton(compact: true),
+                    StatusBadge(
                       label: 'Limiar R\$ 12k',
                       tone: StatusBadgeTone.success,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    SizedBox(width: AppSpacing.sm),
                   ],
                 ),
                 Expanded(child: _page),

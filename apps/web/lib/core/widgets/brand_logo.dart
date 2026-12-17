@@ -8,7 +8,7 @@ import '../theme/app_typography.dart';
 class BrandLogo extends StatelessWidget {
   const BrandLogo({
     super.key,
-    this.height = 40,
+    this.height = 52,
     this.showWordmark = true,
     this.compact = false,
     /// Só o símbolo, sem texto (útil em favicon-like slots).

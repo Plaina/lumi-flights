@@ -5,6 +5,7 @@ export 'app_sidebar.dart';
 export 'brand_logo.dart';
 export 'confirmation_dialog.dart';
 export 'empty_state.dart';
+export 'install_app_button.dart';
 export 'loading_state.dart';
 export 'next_monitoring_card.dart';
 export 'oferta_detalhe_dialog.dart';
