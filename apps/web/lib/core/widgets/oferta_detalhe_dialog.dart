@@ -96,8 +96,14 @@ class OfertaDetalheDialog extends StatelessWidget {
                     ? 'Mock'
                     : (oferta.provider ?? 'API'),
               ),
+              _linha('Bagagem', 'A confirmar no site (meta: 6 malas p/ o grupo)'),
               const SizedBox(height: AppSpacing.md),
               Text('Comparar e comprar', style: AppTypography.bodyStrong),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Abrimos uma busca na mesma rota/data — não uma reserva bloqueada. Preço e malas podem mudar.',
+                style: AppTypography.caption,
+              ),
               const SizedBox(height: AppSpacing.sm),
               Wrap(
                 spacing: AppSpacing.sm,

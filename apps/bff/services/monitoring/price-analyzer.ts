@@ -41,7 +41,8 @@ export function analisarOferta(
   const malasExigidas =
     opts?.malasExigidas ?? MONITOR_DEFAULTS.malasExigidasTotal;
 
-  // Mock: se bagagemIncluida, confirmamos as malas exigidas; senão 0 (não elegível).
+  // APIs reais raramente garantem 6 malas — registamos o estado, mas
+  // o limiar de preço decide elegibilidade (malas confirmam-se no site de compra).
   const bagagemConfirmadaMalas = oferta.bagagemIncluida ? malasExigidas : 0;
   const bagagemCustoAdicionalCentavos = 0;
   const disponibilidadeConfirmada = true;
@@ -78,9 +79,6 @@ export function analisarOferta(
 
   const motivos: string[] = [];
   if (precoBrlCentavos > precoMaximo) motivos.push("acima_do_limiar");
-  if (bagagemConfirmadaMalas < malasExigidas) {
-    motivos.push("bagagem_nao_confirmada");
-  }
   if (!disponibilidadeConfirmada) {
     motivos.push("disponibilidade_nao_confirmada");
   }

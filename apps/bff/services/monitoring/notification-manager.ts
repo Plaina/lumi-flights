@@ -26,9 +26,12 @@ function montarMensagem(op: OportunidadeAlertavel): string {
     `Data: ${op.dataIda}`,
     `Total do grupo: *${formatarBrlDeCentavos(op.precoBrlCentavos)}*`,
     `(limiar: ${formatarBrlDeCentavos(MONITOR_DEFAULTS.precoMaximoCentavos)})`,
+    op.bagagemConfirmadaMalas > 0
+      ? `Bagagem na API: ${op.bagagemConfirmadaMalas} malas (confirme no site)`
+      : "Bagagem: *a confirmar no site de compra*",
     "",
     `📍 ${op.fonteLabel}`,
-    "Comparar e comprar:",
+    "Comparar e comprar (o link abre a *busca*, não reserva automática):",
     `• Google Flights: ${op.linkCompra}`,
   ];
   if (extras) linhas.push(extras);
@@ -37,7 +40,7 @@ function montarMensagem(op: OportunidadeAlertavel): string {
     "Detalhes no Lumi Flights:",
     op.link,
     "",
-    "⚠️ Confirme a tarifa no site antes de comprar. Sem compra automática.",
+    "⚠️ Confirme preço, datas e malas no site antes de comprar. Sem compra automática.",
   );
   return linhas.join("\n");
 }

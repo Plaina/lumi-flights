@@ -32,30 +32,31 @@ export async function GET(
     );
   }
 
-  if (!oportunidade.linkCompra) {
-    const compra = montarLinkCompra({
-      companhia: oportunidade.companhia,
-      origem: oportunidade.origem,
-      destino: oportunidade.destino,
-      dataIda: oportunidade.dataIda,
-    });
-    oportunidade = {
-      ...oportunidade,
-      linkCompra: compra.url,
-      fonteLabel: compra.fonteLabel,
-      companhiaUrl: compra.companhiaUrl,
-    };
-  }
+  const compra = montarLinkCompra({
+    companhia: oportunidade.companhia,
+    origem: oportunidade.origem,
+    destino: oportunidade.destino,
+    dataIda: oportunidade.dataIda,
+  });
+  oportunidade = {
+    ...oportunidade,
+    linkCompra: oportunidade.linkCompra || compra.url,
+    linksCompraExtra: oportunidade.linksCompraExtra || compra.alternativas,
+    fonteLabel: oportunidade.fonteLabel || compra.fonteLabel,
+    companhiaUrl: oportunidade.companhiaUrl || compra.companhiaUrl,
+  };
 
   const eAlerta =
     oportunidade.precoBrlCentavos <= MONITOR_DEFAULTS.precoMaximoCentavos;
+  const simulada = Boolean(oportunidade.isSimulated);
 
   return jsonOk({
-    isSimulated: true,
+    isSimulated: simulada,
     oportunidade,
     eAlertaWhatsApp: eAlerta,
-    aviso:
-      "Dados simulados. Abra o link de compra, confirme a tarifa e compre manualmente — sem compra automática.",
+    aviso: simulada
+      ? "Esta oferta pode ser de dados de teste. Confirme preço e malas no site antes de comprar — sem compra automática."
+      : "O botão abre uma busca (Google/Kayak/Decolar) com a mesma rota e data. Preço e malas podem mudar — confirme no site. Sem compra automática.",
   });
 }
 

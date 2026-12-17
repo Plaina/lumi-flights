@@ -89,6 +89,17 @@ class _OportunidadeDetalheScreenState extends State<OportunidadeDetalheScreen> {
           final linkCompra = op['linkCompra'] as String? ?? '';
           final fonteLabel = op['fonteLabel'] as String? ?? 'Oferta';
           final companhiaUrl = op['companhiaUrl'] as String? ?? '';
+          final malasConfirmadas =
+              (op['bagagemConfirmadaMalas'] as num?)?.toInt() ?? 0;
+          final malasExigidas =
+              (op['bagagemExigidaMalas'] as num?)?.toInt() ?? 6;
+          final extras = (op['linksCompraExtra'] as List<dynamic>? ?? [])
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+          final origem = op['origem'] as String? ?? '';
+          final destino = op['destino'] as String? ?? '';
+          final dataIda = '${op['dataIda']}';
 
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -103,7 +114,7 @@ class _OportunidadeDetalheScreenState extends State<OportunidadeDetalheScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                '${op['origem']} → ${op['destino']}',
+                '$origem → $destino',
                 style: AppTypography.display,
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -122,7 +133,7 @@ class _OportunidadeDetalheScreenState extends State<OportunidadeDetalheScreen> {
                       style: AppTypography.caption,
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    _linha('Data', '${op['dataIda']}'),
+                    _linha('Data', dataIda),
                     _linha('Voo', '${op['numeroVoo']}'),
                     _linha(
                       'Duração',
@@ -133,8 +144,10 @@ class _OportunidadeDetalheScreenState extends State<OportunidadeDetalheScreen> {
                       rotuloEscalas((op['escalas'] as num).toInt()),
                     ),
                     _linha(
-                      'Bagagem confirmada',
-                      '${op['bagagemConfirmadaMalas']} malas',
+                      'Bagagem',
+                      malasConfirmadas > 0
+                          ? '$malasConfirmadas malas (indicado pela API — confirme no site)'
+                          : 'A confirmar no site (meta: $malasExigidas malas p/ o grupo)',
                     ),
                   ],
                 ),
@@ -147,30 +160,62 @@ class _OportunidadeDetalheScreenState extends State<OportunidadeDetalheScreen> {
                     Text('Onde comprar', style: AppTypography.h3),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
+                      'O Lumi não reserva o bilhete. Abrimos uma busca na mesma rota/data para você comparar preço e malas.',
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
                       'Origem da oferta: $fonteLabel',
                       style: AppTypography.bodyStrong,
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.md),
                     if (linkCompra.isNotEmpty) ...[
-                      SelectableText(
-                        linkCompra,
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.caramel,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
                       PrimaryButton(
-                        label: 'Abrir oferta para comprar',
+                        label: 'Abrir Google Flights',
                         icon: Icons.open_in_new_rounded,
                         expanded: true,
                         onPressed: () => _abrirUrl(linkCompra),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       SecondaryButton(
-                        label: 'Copiar link de compra',
+                        label: 'Copiar link Google Flights',
                         icon: Icons.copy_rounded,
                         expanded: true,
                         onPressed: () => _copiar(linkCompra),
+                      ),
+                    ],
+                    for (final extra in extras) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      SecondaryButton(
+                        label: 'Abrir ${extra['label'] ?? 'site'}',
+                        icon: Icons.travel_explore_rounded,
+                        expanded: true,
+                        onPressed: () =>
+                            _abrirUrl('${extra['url'] ?? ''}'),
+                      ),
+                    ],
+                    if (extras.isEmpty &&
+                        origem.isNotEmpty &&
+                        destino.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      SecondaryButton(
+                        label: 'Abrir Kayak',
+                        icon: Icons.travel_explore_rounded,
+                        expanded: true,
+                        onPressed: () => _abrirUrl(
+                          'https://www.kayak.com.br/flights/$origem-$destino/$dataIda?sort=bestflight_a',
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      SecondaryButton(
+                        label: 'Abrir Decolar',
+                        icon: Icons.travel_explore_rounded,
+                        expanded: true,
+                        onPressed: () => _abrirUrl(
+                          'https://www.decolar.com/shop/flights/results/oneway/$origem/$destino/$dataIda/1/0/0/NA/NA/NA/NA?from=SB',
+                        ),
                       ),
                     ],
                     if (companhiaUrl.isNotEmpty) ...[
@@ -189,7 +234,7 @@ class _OportunidadeDetalheScreenState extends State<OportunidadeDetalheScreen> {
               AppCard(
                 child: Text(
                   data['aviso'] as String? ??
-                      'Confirme a tarifa e compre manualmente. Sem compra automática.',
+                      'Confirme a tarifa e as malas no site. Sem compra automática.',
                   style: AppTypography.body.copyWith(
                     color: AppColors.textSecondary,
                   ),

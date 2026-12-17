@@ -68,9 +68,9 @@ export async function executarMonitor(
   let enviadas = 0;
   let falhadas = 0;
 
-  const melhor = candidatasAlerta[0];
-  if (melhor) {
-    const { oportunidade, whatsapp } = await notificarOportunidade(melhor);
+  // Até 3 alertas por ciclo (as mais baratas ainda não notificadas).
+  for (const candidata of candidatasAlerta.slice(0, 3)) {
+    const { oportunidade, whatsapp } = await notificarOportunidade(candidata);
     if (whatsapp.enviado) enviadas += 1;
     else falhadas += 1;
 
