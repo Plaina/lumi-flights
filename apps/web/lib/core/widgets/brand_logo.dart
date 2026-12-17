@@ -34,7 +34,7 @@ class BrandLogo extends StatelessWidget {
       width: markWidth,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.high,
-      errorBuilder: (_, __, ___) => Icon(
+      errorBuilder: (context, error, stackTrace) => Icon(
         Icons.flight_takeoff_rounded,
         size: markHeight * 0.85,
         color: AppColors.burgundy,
