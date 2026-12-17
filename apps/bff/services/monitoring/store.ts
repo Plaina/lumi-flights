@@ -24,6 +24,8 @@ export interface OportunidadeAlertavel {
   link: string;
   /** URL para abrir a oferta e comprar (companhia / Google Flights). */
   linkCompra: string;
+  /** Kayak / Decolar / Booking para comparar. */
+  linksCompraExtra?: Array<{ label: string; url: string }>;
   /** Rótulo da origem da oferta (ex.: TAP · via Google Flights). */
   fonteLabel: string;
   /** Site da companhia. */

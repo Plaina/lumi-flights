@@ -8,6 +8,7 @@ import { DuffelFlightProvider } from "./duffel-provider";
 import { KiwiFlightProvider } from "./kiwi-provider";
 import { MockFlightProvider } from "./mock-provider";
 import { SerpApiGoogleFlightsProvider } from "./serpapi-google-flights-provider";
+import { TravelpayoutsFlightProvider } from "./travelpayouts-provider";
 import type { FlightProvider } from "./provider";
 
 function criarProviderPadrao(): FlightProvider {
@@ -15,6 +16,9 @@ function criarProviderPadrao(): FlightProvider {
 
   if (SerpApiGoogleFlightsProvider.isConfigured()) {
     reais.push(new SerpApiGoogleFlightsProvider());
+  }
+  if (TravelpayoutsFlightProvider.isConfigured()) {
+    reais.push(new TravelpayoutsFlightProvider());
   }
   if (DuffelFlightProvider.isConfigured()) {
     reais.push(new DuffelFlightProvider());
@@ -39,12 +43,12 @@ function criarProviderPadrao(): FlightProvider {
   if (reais.length === 0) {
     if (permitirMockFallback) {
       console.warn(
-        "[flights] Nenhuma API real configurada — mock activo. Defina SERPAPI_API_KEY e/ou DUFFEL_API_KEY.",
+        "[flights] Nenhuma API real configurada — mock activo. Defina SERPAPI_API_KEY e/ou TRAVELPAYOUTS_TOKEN.",
       );
       return new MockFlightProvider();
     }
     throw new Error(
-      "Nenhuma API de voos configurada. Defina SERPAPI_API_KEY ou DUFFEL_API_KEY.",
+      "Nenhuma API de voos configurada. Defina SERPAPI_API_KEY ou TRAVELPAYOUTS_TOKEN.",
     );
   }
 
@@ -88,6 +92,7 @@ export async function buscarVoos(
 export function listarProvidersConfigurados(): string[] {
   const nomes: string[] = [];
   if (SerpApiGoogleFlightsProvider.isConfigured()) nomes.push("google_flights");
+  if (TravelpayoutsFlightProvider.isConfigured()) nomes.push("travelpayouts");
   if (DuffelFlightProvider.isConfigured()) nomes.push("duffel");
   if (KiwiFlightProvider.isConfigured()) nomes.push("kiwi");
   if (AmadeusFlightProvider.isConfigured()) nomes.push("amadeus");

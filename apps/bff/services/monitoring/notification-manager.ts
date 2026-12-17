@@ -14,7 +14,11 @@ function montarLink(id: string): string {
 }
 
 function montarMensagem(op: OportunidadeAlertavel): string {
-  return [
+  const extras = (op.linksCompraExtra || [])
+    .map((l) => `• ${l.label}: ${l.url}`)
+    .join("\n");
+
+  const linhas = [
     "✈️ *Lumi Flights* — encontramos a passagem perfeita!",
     "",
     `*${op.origem} → ${op.destino}*`,
@@ -23,15 +27,19 @@ function montarMensagem(op: OportunidadeAlertavel): string {
     `Total do grupo: *${formatarBrlDeCentavos(op.precoBrlCentavos)}*`,
     `(limiar: ${formatarBrlDeCentavos(MONITOR_DEFAULTS.precoMaximoCentavos)})`,
     "",
-    `📍 Origem da oferta: *${op.fonteLabel}*`,
-    "Abrir para confirmar e comprar:",
-    op.linkCompra,
+    `📍 ${op.fonteLabel}`,
+    "Comparar e comprar:",
+    `• Google Flights: ${op.linkCompra}`,
+  ];
+  if (extras) linhas.push(extras);
+  linhas.push(
     "",
     "Detalhes no Lumi Flights:",
     op.link,
     "",
-    "⚠️ Dados simulados nesta fase — confirme a tarifa antes de comprar. Sem compra automática.",
-  ].join("\n");
+    "⚠️ Confirme a tarifa no site antes de comprar. Sem compra automática.",
+  );
+  return linhas.join("\n");
 }
 
 export function construirOportunidade(
@@ -65,6 +73,7 @@ export function construirOportunidade(
     isSimulated: Boolean(analisada.oferta.isSimulated),
     link,
     linkCompra: compra.url,
+    linksCompraExtra: compra.alternativas,
     fonteLabel: compra.fonteLabel,
     companhiaUrl: compra.companhiaUrl,
     detectadaEm: new Date().toISOString(),
