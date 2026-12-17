@@ -18,20 +18,24 @@ function montarMensagem(op: OportunidadeAlertavel): string {
     .map((l) => `• ${l.label}: ${l.url}`)
     .join("\n");
 
+  const pax =
+    MONITOR_DEFAULTS.malasExigidasTotal /
+    MONITOR_DEFAULTS.malasExigidasPorPassageiro;
   const linhas = [
     "✈️ *Lumi Flights* — encontramos a passagem perfeita!",
     "",
     `*${op.origem} → ${op.destino}*`,
     op.companhia,
     `Data: ${op.dataIda}`,
-    `Total do grupo: *${formatarBrlDeCentavos(op.precoBrlCentavos)}*`,
-    `(limiar: ${formatarBrlDeCentavos(MONITOR_DEFAULTS.precoMaximoCentavos)})`,
+    `Total do grupo (${pax} pax): *${formatarBrlDeCentavos(op.precoBrlCentavos)}*`,
+    `(alerta WhatsApp se total < ${formatarBrlDeCentavos(MONITOR_DEFAULTS.precoMaximoCentavos)})`,
+    `Meta bagagem: ${MONITOR_DEFAULTS.malasExigidasPorPassageiro} malas/pax = ${MONITOR_DEFAULTS.malasExigidasTotal} despachadas`,
     op.bagagemConfirmadaMalas > 0
-      ? `Bagagem na API: ${op.bagagemConfirmadaMalas} malas (confirme no site)`
-      : "Bagagem: *a confirmar no site de compra*",
+      ? `API sugeriu bagagem incluída — *confirme as ${op.bagagemExigidaMalas} malas no site*`
+      : "Bagagem: *a confirmar no site* (APIs raramente garantem malas)",
     "",
     `📍 ${op.fonteLabel}`,
-    "Comparar e comprar (o link abre a *busca*, não reserva automática):",
+    "Comparar e comprar (abre *busca* com o grupo, não reserva automática):",
     `• Google Flights: ${op.linkCompra}`,
   ];
   if (extras) linhas.push(extras);
@@ -40,7 +44,7 @@ function montarMensagem(op: OportunidadeAlertavel): string {
     "Detalhes no Lumi Flights:",
     op.link,
     "",
-    "⚠️ Confirme preço, datas e malas no site antes de comprar. Sem compra automática.",
+    "⚠️ Confirme preço, datas e as 6 malas no site antes de comprar. Sem compra automática.",
   );
   return linhas.join("\n");
 }

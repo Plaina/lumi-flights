@@ -49,14 +49,26 @@ export async function GET(
   const eAlerta =
     oportunidade.precoBrlCentavos <= MONITOR_DEFAULTS.precoMaximoCentavos;
   const simulada = Boolean(oportunidade.isSimulated);
+  const totalPax =
+    CONFIGURACAO_PADRAO.passageiros.adultos +
+    CONFIGURACAO_PADRAO.passageiros.criancas;
 
   return jsonOk({
     isSimulated: simulada,
     oportunidade,
     eAlertaWhatsApp: eAlerta,
+    grupo: {
+      adultos: CONFIGURACAO_PADRAO.passageiros.adultos,
+      criancas: CONFIGURACAO_PADRAO.passageiros.criancas,
+      totalPassageiros: totalPax,
+      malasPorPassageiro:
+        CONFIGURACAO_PADRAO.bagagem.malasDespachadasPorPassageiro,
+      malasDespachadasTotais: MONITOR_DEFAULTS.malasExigidasTotal,
+      limiarEhTotalDoGrupo: true,
+    },
     aviso: simulada
-      ? "Esta oferta pode ser de dados de teste. Confirme preço e malas no site antes de comprar — sem compra automática."
-      : "O botão abre uma busca (Google/Kayak/Decolar) com a mesma rota e data. Preço e malas podem mudar — confirme no site. Sem compra automática.",
+      ? "Oferta de teste (mock). Os limiares R$ 12k / R$ 15k são o TOTAL das 3 passagens — confirme preço e 6 malas no site."
+      : `Preço = total do grupo (${totalPax} pax). Abrimos busca com ${CONFIGURACAO_PADRAO.passageiros.adultos} adultos + ${CONFIGURACAO_PADRAO.passageiros.criancas} criança. Meta: ${MONITOR_DEFAULTS.malasExigidasTotal} malas despachadas — confirme no site. Sem compra automática.`,
   });
 }
 

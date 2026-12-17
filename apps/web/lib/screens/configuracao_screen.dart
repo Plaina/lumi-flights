@@ -106,10 +106,14 @@ class _ConfiguracaoScreenState extends State<ConfiguracaoScreen> {
                       'Malas despachadas / pax',
                       '${c.malasDespachadasPorPassageiro}',
                     ),
-                    _linha('Limiar no site', r'R$ 15.000'),
-                    _linha('Alerta WhatsApp', r'R$ 12.000'),
+                    _linha(
+                      'Malas totais (grupo)',
+                      '${(c.adultos + c.criancas) * c.malasDespachadasPorPassageiro}',
+                    ),
+                    _linha('Limiar no site', r'R$ 15.000 (total do grupo)'),
+                    _linha('Alerta WhatsApp', r'R$ 12.000 (total do grupo)'),
                     const Text(
-                      'Troque a rota no Dashboard (origem/destino).',
+                      'Os limiares são o total das 3 passagens, não o preço por pessoa. Malas confirmam-se no site de compra.',
                       style: TextStyle(color: AppTheme.textoSuave, fontSize: 13),
                     ),
                   ],

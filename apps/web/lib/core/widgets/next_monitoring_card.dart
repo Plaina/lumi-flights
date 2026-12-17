@@ -70,7 +70,7 @@ class NextMonitoringCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           _infoRow(
             Icons.people_outline,
-            '$totalPax passageiros · ${config.malasDespachadasPorPassageiro} malas/pax',
+            '$totalPax pax · ${config.malasDespachadasPorPassageiro} malas/pax = ${totalPax * config.malasDespachadasPorPassageiro} despachadas',
           ),
           const SizedBox(height: AppSpacing.xs),
           _infoRow(
@@ -99,7 +99,7 @@ class NextMonitoringCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Site até R\$ 15.000 · WhatsApp se < R\$ 12.000',
+            'Limiares = total do grupo · site ≤ R\$ 15k · WhatsApp < R\$ 12k',
             style: AppTypography.caption,
           ),
         ],

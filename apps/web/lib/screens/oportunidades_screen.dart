@@ -62,7 +62,7 @@ class _OportunidadesScreenState extends State<OportunidadesScreen> {
             Text('Oportunidades', style: AppTypography.display),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Até R\$ 15.000 (total do grupo). Toque para ver detalhes e comprar.',
+              'Até R\$ 15.000 = total das 3 passagens (não por pessoa). Meta: 6 malas despachadas (2×3).',
               style: AppTypography.body.copyWith(
                 color: AppColors.textSecondary,
               ),
@@ -71,7 +71,8 @@ class _OportunidadesScreenState extends State<OportunidadesScreen> {
             if (items.isEmpty)
               const EmptyState(
                 title: 'Nenhuma oportunidade',
-                message: 'Não há ofertas abaixo de R\$ 15.000 nesta pesquisa.',
+                message:
+                    'Não há ofertas com total do grupo abaixo de R\$ 15.000. Ofertas reais costumam ser mais caras que o mock.',
                 icon: Icons.tips_and_updates_outlined,
               )
             else
@@ -92,11 +93,11 @@ class _OportunidadesScreenState extends State<OportunidadesScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '${rotuloMotivo(item.motivo)} · ${item.oferta.companhiaPrincipal}',
+                                '${rotuloMotivo(item.motivo)} · ${item.oferta.companhiaPrincipal}${item.oferta.isSimulated ? ' · mock' : ''}',
                                 style: AppTypography.caption,
                               ),
                               Text(
-                                item.oferta.dataIda,
+                                '${item.oferta.dataIda} · total grupo',
                                 style: AppTypography.caption,
                               ),
                             ],
@@ -108,6 +109,10 @@ class _OportunidadesScreenState extends State<OportunidadesScreen> {
                             Text(
                               formatBrl(item.oferta.precoTotalEur),
                               style: AppTypography.price,
+                            ),
+                            Text(
+                              '~${formatBrl(item.oferta.precoTotalEur / 3)}/pax',
+                              style: AppTypography.caption,
                             ),
                             IconButton(
                               tooltip: 'Excluir',

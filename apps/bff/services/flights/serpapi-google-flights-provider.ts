@@ -109,12 +109,25 @@ export class SerpApiGoogleFlightsProvider implements FlightProvider {
           }),
         );
 
+        // SerpAPI/Google Flights: `price` = total de todos os passageiros pedidos.
         const price = Number(row.price);
-        const bagagemIncluida = !(row.extensions || []).some(
-          (e: string) =>
-            typeof e === "string" &&
-            e.toLowerCase().includes("checked baggage for a fee"),
+        const extensions = (row.extensions || []).map((e: unknown) =>
+          String(e).toLowerCase(),
         );
+        const bagagemPaga = extensions.some(
+          (e: string) =>
+            e.includes("checked baggage for a fee") ||
+            e.includes("bagagem despachada mediante") ||
+            e.includes("bagagem paga"),
+        );
+        const bagagemGratis = extensions.some(
+          (e: string) =>
+            e.includes("checked baggage included") ||
+            e.includes("free checked baggage") ||
+            e.includes("bagagem despachada inclu"),
+        );
+        // Só marcamos incluída se a API disser explicitamente; senão = a confirmar no site.
+        const bagagemIncluida = bagagemGratis && !bagagemPaga;
 
         ofertas.push({
           id: `gfl-${config.origem}-${config.destino}-${dataIda}-${segmentos.map((s) => s.numeroVoo).join("-")}-${Math.round(price * 100)}`,

@@ -25,6 +25,11 @@ export const MONITOR_DEFAULTS = {
    * Não inventa tarifas reais — só converte o mock para comparar com limiar BRL.
    */
   eurBrlRate: Number(process.env.EUR_BRL_RATE || 6),
+  /**
+   * Meta do grupo: 2 malas despachadas × 3 passageiros = 6.
+   * Limiares (12k/15k) comparam o TOTAL das 3 passagens, não o preço por pessoa.
+   * As APIs quase nunca garantem as 6 malas — confirmação é no site de compra.
+   */
   malasExigidasTotal: 6,
   malasExigidasPorPassageiro: 2,
 } as const;

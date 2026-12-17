@@ -129,7 +129,7 @@ class _OportunidadeDetalheScreenState extends State<OportunidadeDetalheScreen> {
                   children: [
                     Text(precoBrl, style: AppTypography.priceLg),
                     Text(
-                      'Total do grupo · alerta WhatsApp < R\$ 12.000 · site até R\$ 15.000',
+                      'Total das 3 passagens (2 adultos + 1 criança). Alerta < R\$ 12k · site até R\$ 15k.',
                       style: AppTypography.caption,
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -146,8 +146,8 @@ class _OportunidadeDetalheScreenState extends State<OportunidadeDetalheScreen> {
                     _linha(
                       'Bagagem',
                       malasConfirmadas > 0
-                          ? '$malasConfirmadas malas (indicado pela API — confirme no site)'
-                          : 'A confirmar no site (meta: $malasExigidas malas p/ o grupo)',
+                          ? 'API sugeriu incluída — confirme $malasExigidas malas (2×3 pax) no site'
+                          : 'A confirmar no site · meta $malasExigidas despachadas (2 por pessoa)',
                     ),
                   ],
                 ),
@@ -201,20 +201,20 @@ class _OportunidadeDetalheScreenState extends State<OportunidadeDetalheScreen> {
                         destino.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.sm),
                       SecondaryButton(
-                        label: 'Abrir Kayak',
+                        label: 'Abrir Kayak (3 pax)',
                         icon: Icons.travel_explore_rounded,
                         expanded: true,
                         onPressed: () => _abrirUrl(
-                          'https://www.kayak.com.br/flights/$origem-$destino/$dataIda?sort=bestflight_a',
+                          'https://www.kayak.com.br/flights/$origem-$destino/$dataIda/3adults?sort=bestflight_a',
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       SecondaryButton(
-                        label: 'Abrir Decolar',
+                        label: 'Abrir Decolar (2+1)',
                         icon: Icons.travel_explore_rounded,
                         expanded: true,
                         onPressed: () => _abrirUrl(
-                          'https://www.decolar.com/shop/flights/results/oneway/$origem/$destino/$dataIda/1/0/0/NA/NA/NA/NA?from=SB',
+                          'https://www.decolar.com/shop/flights/results/oneway/$origem/$destino/$dataIda/2/1/0/NA/NA/NA/NA?from=SB',
                         ),
                       ),
                     ],

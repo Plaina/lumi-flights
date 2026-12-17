@@ -35,18 +35,18 @@ class OfertaDetalheDialog extends StatelessWidget {
 
   Uri get _googleFlights {
     final q =
-        'Flights to ${oferta.destino} from ${oferta.origem} on ${oferta.dataIda}';
+        'Voos de ${oferta.origem} para ${oferta.destino} em ${oferta.dataIda} para 2 adultos e 1 criança';
     return Uri.parse(
       'https://www.google.com/travel/flights?hl=pt-BR&curr=BRL&q=${Uri.encodeComponent(q)}',
     );
   }
 
   Uri get _kayak => Uri.parse(
-        'https://www.kayak.com.br/flights/${oferta.origem}-${oferta.destino}/${oferta.dataIda}?sort=bestflight_a',
+        'https://www.kayak.com.br/flights/${oferta.origem}-${oferta.destino}/${oferta.dataIda}/3adults?sort=bestflight_a',
       );
 
   Uri get _decolar => Uri.parse(
-        'https://www.decolar.com/shop/flights/results/oneway/${oferta.origem}/${oferta.destino}/${oferta.dataIda}/1/0/0/NA/NA/NA/NA?from=SB',
+        'https://www.decolar.com/shop/flights/results/oneway/${oferta.origem}/${oferta.destino}/${oferta.dataIda}/2/1/0/NA/NA/NA/NA?from=SB',
       );
 
   Future<void> _abrir(Uri uri) async {
@@ -82,7 +82,7 @@ class OfertaDetalheDialog extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Total do grupo · confirme no site antes de comprar',
+                'Total das 3 passagens · confirme preço e 6 malas no site',
                 style: AppTypography.caption,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -96,12 +96,15 @@ class OfertaDetalheDialog extends StatelessWidget {
                     ? 'Mock'
                     : (oferta.provider ?? 'API'),
               ),
-              _linha('Bagagem', 'A confirmar no site (meta: 6 malas p/ o grupo)'),
+              _linha(
+                'Bagagem',
+                'Meta 6 despachadas (2×3 pax) — a confirmar no site',
+              ),
               const SizedBox(height: AppSpacing.md),
               Text('Comparar e comprar', style: AppTypography.bodyStrong),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Abrimos uma busca na mesma rota/data — não uma reserva bloqueada. Preço e malas podem mudar.',
+                'Busca com 2 adultos + 1 criança. Não é reserva bloqueada; preço e malas podem mudar.',
                 style: AppTypography.caption,
               ),
               const SizedBox(height: AppSpacing.sm),
